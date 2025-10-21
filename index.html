@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Selo Bem Receber - Projeto Completo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* --- RESET E VARIÁVEIS GLOBAIS --- */
+        :root {
+            --azul-escuro: #0D47A1;
+            --azul: #1976D2;
+            --azul-claro: #E3F2FD;
+            --amarelo: #FFD54F;
+            --amarelo-escuro: #F9A825;
+            --branco: #FFFFFF;
+            --cinza-claro: #f8fafc;
+            --cinza-texto: #5f6a73;
+            --cinza-escuro: #0f172a;
+            --sombra: 0 8px 25px rgba(13, 71, 161, .1);
+            --radius: 12px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--cinza-claro);
+            color: var(--cinza-texto);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        /* --- PÁGINAS E NAVEGAÇÃO --- */
+        .page {
+            display: none; /* Esconde as páginas por padrão */
+        }
+        .page.active {
+            display: block; /* Mostra a página ativa */
+        }
+
+        /* --- CABEÇALHO E NAVEGAÇÃO --- */
+        .header-fixed {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-bottom: 1px solid #e2e8f0;
+            padding: 15px 0;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            transition: background-color 0.3s, box-shadow 0.3s;
+        }
+
+        .header-fixed.scrolled {
+            background: var(--branco);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+
+        .header-fixed nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 500;
+            color: var(--cinza-escuro);
+            text-decoration: none;
+        }
+
+        .logo strong {
+            font-weight: 800;
+            color: var(--azul);
+        }
+
+        .nav-menu {
+            list-style: none;
+            display: flex;
+            gap: 30px;
+        }
+
+        .nav-menu a {
+            text-decoration: none;
+            color: var(--cinza-texto);
+            font-weight: 500;
+            padding: 5px 0;
+            position: relative;
+            transition: color 0.3s;
+            cursor: pointer;
+        }
+
+        .nav-menu a:hover {
+            color: var(--azul);
+        }
+
+        .nav-menu a.active {
+            color: var(--azul);
+            font-weight: 700;
+        }
+
+        .nav-menu a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background-color: var(--azul);
+            transition: width 0.3s ease-out;
+        }
+
+        .nav-menu a:hover::after,
+        .nav-menu a.active::after {
+            width: 100%;
+        }
+
+        .nav-btn {
+            padding: 10px 20px !important;
+        }
+
+        /* --- BOTÕES --- */
+        .btn {
+            display: inline-block;
+            padding: 14px 28px;
+            border-radius: var(--radius);
+            text-decoration: none;
+            font-weight: 700;
+            transition: transform 0.2s, box-shadow 0.2s;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            background: var(--azul);
+            color: var(--branco);
+        }
+
+        .btn-primary:hover {
+            box-shadow: 0 5px 15px rgba(25, 118, 210, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: var(--azul-claro);
+            color: var(--azul);
+            border: 1px solid var(--azul);
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--azul);
+            color: var(--branco);
+            box-shadow: 0 5px 15px rgba(13, 71, 161, 0.2);
+            transform: translateY(-2px);
+        }
+        
+        main {
+            padding-top: 75px; /* Altura do header */
+        }
+        
+        /* --- ESTILOS COMUNS DE SEÇÃO --- */
+        section {
+            padding: 80px 0;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        .section-header h2 {
+            font-size: 36px;
+            color: var(--cinza-escuro);
+            margin-bottom: 10px;
+        }
+
+        .section-header p {
+            font-size: 18px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .text-center {
+            text-align: center;
+            margin-top: 40px;
+        }
+        
+        .grid {
+            display: grid;
+            gap: 30px;
+        }
+        .cols-2 { grid-template-columns: repeat(2, 1fr); }
+        .cols-3 { grid-template-columns: repeat(3, 1fr); }
+
+        .card {
+            background: var(--branco);
+            padding: 30px;
+            border-radius: var(--radius);
+            box-shadow: var(--sombra);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 30px rgba(13, 71, 161, .15);
+        }
+        .card h3 {
+            color: var(--azul-escuro);
+            margin-bottom: 10px;
+        }
+        
+        /* --- PÁGINA HOME --- */
+        .hero {
+            background: linear-gradient(180deg, var(--azul-claro), var(--cinza-claro) 70%);
+            text-align: center;
+            padding: 100px 0;
+        }
+        .hero h1 {
+            font-size: 48px;
+            color: var(--cinza-escuro);
+            max-width: 700px;
+            margin: 0 auto 20px;
+            font-weight: 800;
+        }
+        .hero p {
+            font-size: 18px;
+            max-width: 600px;
+            margin: 0 auto 30px;
+        }
+        .hero-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+        }
+        .stats {
+            background: var(--azul-escuro);
+            color: var(--branco);
+            padding: 50px 0;
+        }
+        .stats .container {
+            display: flex;
+            justify-content: space-around;
+            text-align: center;
+        }
+        .stat-number {
+            font-size: 48px;
+            font-weight: 800;
+        }
+        .stat-item p {
+            font-size: 16px;
+            opacity: 0.8;
+        }
+        .cases-preview {
+            background: var(--cinza-claro);
+        }
+        .case-card {
+            text-align: center;
+        }
+        .case-card img {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            border: 3px solid var(--azul-claro);
+            margin-bottom: 15px;
+            object-fit: cover;
+            background: var(--branco);
+        }
+        .case-card h4 {
+            color: var(--cinza-escuro);
+            font-size: 18px;
+            margin-bottom: 5px;
+        }
+
+        /* --- PÁGINAS INTERNAS (SOBRE, EMPRESAS, CONTATO) --- */
+        .page-header {
+            padding: 80px 20px;
+            text-align: center;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .page-header h1 {
+            font-size: 42px;
+            font-weight: 800;
+            color: var(--cinza-escuro);
+        }
+        .page-header p {
+            font-size: 18px;
+            max-width: 600px;
+            margin: 10px auto 0;
+        }
+        .text-primary {
+            color: var(--azul);
+        }
+        .timeline {
+            position: relative;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .timeline::after {
+            content: '';
+            position: absolute;
+            width: 3px;
+            background-color: var(--azul-claro);
+            top: 0;
+            bottom: 0;
+            left: 19px;
+        }
+        .timeline-item {
+            padding: 10px 40px 30px 60px;
+            position: relative;
+        }
+        .timeline-icon {
+            position: absolute;
+            left: 0;
+            top: 10px;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: var(--azul);
+            color: var(--branco);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 18px;
+            z-index: 1;
+            border: 3px solid var(--branco);
+        }
+        .timeline-content {
+            background: var(--branco);
+            padding: 20px;
+            border-radius: var(--radius);
+            box-shadow: var(--sombra);
+        }
+        .timeline-content h3 {
+            color: var(--azul-escuro);
+        }
+        .benefits-detailed {
+            background: var(--branco);
+        }
+        .benefit-item {
+            border-left: 4px solid var(--azul);
+            padding-left: 20px;
+        }
+        .benefit-item h4 {
+            color: var(--cinza-escuro);
+            font-size: 20px;
+        }
+        .business-card {
+            background: var(--branco);
+            padding: 30px;
+            padding-top: 40px;
+            border-radius: var(--radius);
+            box-shadow: var(--sombra);
+            text-align: center;
+            position: relative;
+        }
+        .seal-badge {
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 50px;
+            height: 50px;
+            filter: drop-shadow(0 4px 8px rgba(0,0,0,0.2));
+        }
+        .business-card img.logo-placeholder {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            margin-bottom: 15px;
+            background-color: var(--azul-claro);
+            color: var(--azul-escuro);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: bold;
+        }
+        .business-card h3 {
+            color: var(--cinza-escuro);
+        }
+        .business-category {
+            display: inline-block;
+            background: var(--azul-claro);
+            color: var(--azul);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+        .cols-2-form {
+            display: grid;
+            grid-template-columns: 1fr 1.5fr;
+            align-items: start;
+            gap: 50px;
+        }
+        .contact-info h3 {
+            color: var(--cinza-escuro);
+        }
+        .contact-info p {
+            margin-bottom: 15px;
+        }
+        .contact-form .form-group {
+            margin-bottom: 20px;
+        }
+        .contact-form label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: var(--cinza-escuro);
+        }
+        .contact-form input, .contact-form textarea {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+        .contact-form input:focus, .contact-form textarea:focus {
+            outline: none;
+            border-color: var(--azul);
+            box-shadow: 0 0 0 3px var(--azul-claro);
+        }
+    </style>
+</head>
+<body>
+
+    <header class="header-fixed">
+        <div class="container">
+            <nav>
+                <a href="#" class="logo nav-link" data-page="home">Selo <strong>Bem Receber</strong></a>
+                <ul class="nav-menu">
+                    <li><a class="nav-link active" data-page="home">Início</a></li>
+                    <li><a class="nav-link" data-page="sobre">O Selo</a></li>
+                    <li><a class="nav-link" data-page="empresas">Empresas</a></li>
+                    <li><a class="nav-link nav-btn btn btn-secondary" data-page="contato">Participe</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <div id="home" class="page active">
+            <section class="hero">
+                <div class="container">
+                    <h1>Eleve o padrão do turismo com o Selo Bem Receber.</h1>
+                    <p>Um programa que certifica e destaca estabelecimentos comprometidos com a excelência, segurança e hospitalidade.</p>
+                    <div class="hero-buttons">
+                        <a href="#" class="btn btn-primary nav-link" data-page="sobre">Conheça o Selo</a>
+                        <a href="#" class="btn btn-secondary nav-link" data-page="empresas">Veja os Certificados</a>
+                    </div>
+                </div>
+            </section>
+
+            <section class="stats">
+                <div class="container">
+                    <div class="stat-item">
+                        <span class="stat-number">150+</span>
+                        <p>Empresas Certificadas</p>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number">25+</span>
+                        <p>Cidades Participantes</p>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number">98%</span>
+                        <p>Satisfação dos Turistas</p>
+                    </div>
+                </div>
+            </section>
+
+            <section id="benefits">
+                <div class="container">
+                    <div class="section-header">
+                        <h2>Vantagens de ser um parceiro</h2>
+                        <p>Obter o Selo Bem Receber traz reconhecimento e benefícios diretos para o seu negócio.</p>
+                    </div>
+                    <div class="grid cols-3">
+                        <div class="card">
+                            <h3>Maior Visibilidade</h3>
+                            <p>Destaque-se no mercado e apareça em nossos canais de divulgação, atraindo mais clientes.</p>
+                        </div>
+                        <div class="card">
+                            <h3>Credibilidade e Confiança</h3>
+                            <p>O selo é um atestado de qualidade que gera confiança imediata no consumidor e fortalece sua marca.</p>
+                        </div>
+                        <div class="card">
+                            <h3>Acesso a Treinamentos</h3>
+                            <p>Participe de capacitações exclusivas para aprimorar ainda mais seus serviços e equipe.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="process" class="cases-preview">
+                <div class="container">
+                    <div class="section-header">
+                        <h2>Como Conquistar o Selo</h2>
+                        <p>Nosso processo de certificação é transparente e focado em apoiar o seu crescimento.</p>
+                    </div>
+                    <div class="timeline">
+                        <div class="timeline-item">
+                            <div class="timeline-icon">1</div>
+                            <div class="timeline-content">
+                                <h3>Inscrição e Diagnóstico</h3>
+                                <p>Preencha o formulário de interesse. Nossa equipe realizará um diagnóstico inicial para avaliar os pré-requisitos.</p>
+                            </div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="timeline-icon">2</div>
+                            <div class="timeline-content">
+                                <h3>Capacitação e Adequação</h3>
+                                <p>Oferecemos treinamentos e consultoria para ajudar seu estabelecimento a atingir todos os critérios de excelência.</p>
+                            </div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="timeline-icon">3</div>
+                            <div class="timeline-content">
+                                <h3>Auditoria e Certificação</h3>
+                                <p>Após a implementação das melhorias, uma auditoria final é realizada. Se aprovado, você recebe o Selo Bem Receber.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <section class="testimonials">
+                <div class="container">
+                    <div class="section-header">
+                        <h2>O Que Dizem os Visitantes</h2>
+                        <p>A experiência de quem visita locais com o nosso selo.</p>
+                    </div>
+                    <div class="grid cols-3">
+                        <div class="card case-card">
+                            <img src="https://placehold.co/80x80/E3F2FD/0D47A1?text=💬" alt="Ícone de depoimento">
+                            <h4>"Atendimento impecável"</h4>
+                            <p>"Me senti muito seguro e bem acolhido. O selo na porta realmente fez a diferença na minha escolha."</p>
+                        </div>
+                        <div class="card case-card">
+                            <img src="https://placehold.co/80x80/E3F2FD/0D47A1?text=⭐" alt="Ícone de depoimento">
+                            <h4>"Qualidade em tudo"</h4>
+                            <p>"Desde a limpeza até a qualidade dos serviços, tudo foi perfeito. Um padrão que deveria existir em todo lugar."</p>
+                        </div>
+                        <div class="card case-card">
+                            <img src="https://placehold.co/80x80/E3F2FD/0D47A1?text=👍" alt="Ícone de depoimento">
+                            <h4>"Recomendo de olhos fechados"</h4>
+                            <p>"É ótimo saber que existem lugares que se preocupam de verdade com o bem-estar do turista."</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <div id="sobre" class="page">
+            <section class="page-header">
+                 <div class="container">
+                    <h1>O que é o <span class="text-primary">Selo Bem Receber</span></h1>
+                    <p>Um símbolo de excelência e compromisso com a melhor experiência turística.</p>
+                </div>
+            </section>
+            <section>
+                <div class="container grid cols-2">
+                    <div>
+                        <h2>Nossa Missão</h2>
+                        <p>O Selo Bem Receber nasceu da necessidade de criar um padrão de qualidade unificado para o setor de turismo. Nossa missão é valorizar e certificar estabelecimentos que não apenas cumprem os requisitos básicos de funcionamento, mas que vão além, proporcionando uma experiência memorável, segura e acolhedora para cada visitante.</p>
+                        <br>
+                        <p>Acreditamos que a hospitalidade é a alma do turismo e, através de um processo rigoroso de avaliação e capacitação contínua, ajudamos empresas a alcançarem seu máximo potencial.</p>
+                    </div>
+                    <div class="card">
+                        <h3>Pilares do Selo</h3>
+                        <ul>
+                            <li><strong>Qualidade:</strong> Excelência em serviços e infraestrutura.</li>
+                            <li><strong>Segurança:</strong> Conformidade com normas de segurança e higiene.</li>
+                            <li><strong>Sustentabilidade:</strong> Práticas responsáveis com o meio ambiente e a comunidade.</li>
+                            <li><strong>Hospitalidade:</strong> Atendimento cordial, inclusivo e eficiente.</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <div id="empresas" class="page">
+            <section class="page-header">
+                <div class="container">
+                   <h1>Empresas <span class="text-primary">Certificadas</span></h1>
+                   <p>Conheça os estabelecimentos que se destacam pela excelência e são referência em hospitalidade.</p>
+               </div>
+           </section>
+           <section>
+                <div class="container grid cols-3">
+                    <div class="business-card">
+                        <img class="seal-badge" src="https://placehold.co/50x50/FFD54F/ffffff?text=⭐" alt="Selo">
+                        <div class="logo-placeholder">🏨</div>
+                        <h3>Hotel Vista Serena</h3>
+                        <span class="business-category">Hotelaria</span>
+                        <p>Oferecendo conforto e uma vista deslumbrante, com foco na sustentabilidade.</p>
+                    </div>
+                    <div class="business-card">
+                        <img class="seal-badge" src="https://placehold.co/50x50/FFD54F/ffffff?text=⭐" alt="Selo">
+                        <div class="logo-placeholder">🍽️</div>
+                        <h3>Restaurante Sabor da Terra</h3>
+                        <span class="business-category">Gastronomia</span>
+                        <p>Culinária regional autêntica com ingredientes frescos e um atendimento acolhedor.</p>
+                    </div>
+                    <div class="business-card">
+                        <img class="seal-badge" src="https://placehold.co/50x50/FFD54F/ffffff?text=⭐" alt="Selo">
+                        <div class="logo-placeholder">🗺️</div>
+                        <h3>Agência Rota Aventura</h3>
+                        <span class="business-category">Passeios Turísticos</span>
+                        <p>Guias experientes e roteiros seguros para explorar as belezas naturais da região.</p>
+                    </div>
+                </div>
+            </section>
+        </div>
+        
+        <div id="contato" class="page">
+            <section class="page-header">
+                <div class="container">
+                   <h1>Faça Parte do <span class="text-primary">Programa</span></h1>
+                   <p>Preencha o formulário abaixo e dê o primeiro passo para obter o Selo Bem Receber para o seu negócio.</p>
+               </div>
+           </section>
+           <section>
+            <div class="container cols-2-form">
+                <div class="contact-info">
+                    <h3>Por que participar?</h3>
+                    <p>Ao se inscrever, você entra em nosso processo de avaliação e recebe um diagnóstico completo sobre seus pontos fortes e áreas para melhoria.</p>
+                    <h3>Nossos Contatos</h3>
+                    <p><strong>Email:</strong> contato@selobemreceber.com</p>
+                    <p><strong>Telefone:</strong> (11) 98765-4321</p>
+                </div>
+                <form class="contact-form card">
+                    <div class="form-group">
+                        <label for="name">Nome do Responsável</label>
+                        <input type="text" id="name" name="name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="business-name">Nome do Estabelecimento</label>
+                        <input type="text" id="business-name" name="business-name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="email">Email de Contato</label>
+                        <input type="email" id="email" name="email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="message">Mensagem (Opcional)</label>
+                        <textarea id="message" name="message" rows="4"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Enviar Interesse</button>
+                </form>
+            </div>
+           </section>
+        </div>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const navLinks = document.querySelectorAll('.nav-link');
+            const pages = document.querySelectorAll('.page');
+            const header = document.querySelector('.header-fixed');
+
+            // Função para trocar de página
+            function showPage(pageId) {
+                pages.forEach(page => {
+                    page.classList.remove('active');
+                });
+                document.getElementById(pageId).classList.add('active');
+
+                navLinks.forEach(link => {
+                    link.classList.remove('active');
+                    if (link.dataset.page === pageId) {
+                        link.classList.add('active');
+                    }
+                });
+                window.scrollTo(0, 0); // Rola para o topo ao trocar de página
+            }
+
+            // Evento de clique nos links de navegação
+            navLinks.forEach(link => {
+                link.addEventListener('click', function(event) {
+                    event.preventDefault();
+                    const pageId = this.dataset.page;
+                    showPage(pageId);
+                });
+            });
+
+            // Evento de rolagem para o cabeçalho
+            window.addEventListener('scroll', function() {
+                if (window.scrollY > 50) {
+                    header.classList.add('scrolled');
+                } else {
+                    header.classList.remove('scrolled');
+                }
+            });
+        });
+    </script>
+
+</body>
+</html>
